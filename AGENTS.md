@@ -17,6 +17,7 @@ This repo holds one OpenWebUI manifold pipe for the Anthropic Messages API plus 
 | Pull the current artifact back into the template | `python helpers/build_anthropic_pipe.py --refresh-template` |
 | Check model-list caching and invalidation | `python helpers/test_model_cache.py` (fakes the Anthropic client, no network) |
 | Check API key encryption at rest | `python helpers/test_valve_encryption.py` (runs against the built artifact) |
+| Check an old container id is only sent with the code execution tool | `python helpers/test_container_reuse.py [artifact]` (whole `pipe()` turns against a fake stream; takes an optional artifact path, so it can run against an older build to reproduce the 400) |
 | Check the cost estimate reaches the status line and usage | `python helpers/test_cost_status.py` (drives whole `pipe()` turns of the built artifact against a fake stream; needs anthropic, pydantic, fastapi, cryptography) |
 
 `--refresh-template` overwrites `src/anthropic_pipe/pipe_template.py` with the current artifact minus its generated sections. Use it only when the template drifted, never as a normal step.

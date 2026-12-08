@@ -475,10 +475,19 @@ async def create_request_payload(
             await status.notification(
                 f"No valid Anthropic API Skills found from requested list: {', '.join(requested_skills)}. Skills ignored."
             )
-    elif previous_container_id:
-        # Reuse container from previous turn for code execution state continuity
+    elif previous_container_id and (has_code_execution or has_dynamic_filtering_tools):
+        # Reuse container from previous turn for code execution state continuity.
+        # Anthropic rejects a container id on a request without the code
+        # execution tool (400 "Container identifier can only be provided when
+        # using the code execution tool"), and an old chat keeps its marker
+        # after the tool is off (one-shot toggle, model/feature switch, terminal
+        # tools). Dynamic-filtering web tools make the API inject the tool.
         payload["container"] = previous_container_id
         logger.info(f"📦 Reusing container from previous turn: {previous_container_id}")
+    elif previous_container_id:
+        logger.info(
+            f"📦 Not reusing container {previous_container_id}: code execution tool is not in this request"
+        )
 
     # Add advisor tool beta
     if __user__["valves"].ENABLE_ADVISOR_TOOL:
